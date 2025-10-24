@@ -1,0 +1,200 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { JobCard } from "@/components/JobCard";
+import { FilterSection } from "@/components/FilterSection";
+import { InterviewPrepCard } from "@/components/InterviewPrepCard";
+import { mockJobs } from "@/data/mockJobs";
+import { FilterOptions, Job } from "@/types/job";
+import { Search, BookOpen, Video, FileText, Users } from "lucide-react";
+import heroImage from "@/assets/hero-bg.jpg";
+
+const Index = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState<FilterOptions>({
+    location: [],
+    type: [],
+    skills: [],
+    remote: null,
+  });
+
+  const filteredJobs = mockJobs.filter((job) => {
+    const matchesSearch =
+      searchQuery === "" ||
+      job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      job.skills.some((skill) => skill.toLowerCase().includes(searchQuery.toLowerCase()));
+
+    const matchesType = filters.type.length === 0 || filters.type.includes(job.type);
+    const matchesLocation =
+      filters.location.length === 0 ||
+      filters.location.some((loc) => job.location.includes(loc) || (loc === "Remote" && job.remote));
+    const matchesRemote = filters.remote === null || job.remote === filters.remote;
+
+    return matchesSearch && matchesType && matchesLocation && matchesRemote;
+  });
+
+  const interviewPrepResources = [
+    {
+      title: "Interview Questions",
+      description: "Practice common interview questions for your field",
+      icon: BookOpen,
+      action: "Start Practicing",
+    },
+    {
+      title: "Mock Interviews",
+      description: "Schedule practice sessions with experienced professionals",
+      icon: Video,
+      action: "Book Session",
+    },
+    {
+      title: "Resume Builder",
+      description: "Create a professional resume that stands out",
+      icon: FileText,
+      action: "Build Resume",
+    },
+    {
+      title: "Career Coaching",
+      description: "Get personalized guidance from career experts",
+      icon: Users,
+      action: "Find Coach",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-20"
+          style={{ backgroundImage: `url(${heroImage})` }}
+        />
+        <div className="absolute inset-0 gradient-hero" />
+        <div className="relative container mx-auto px-4 py-20 md:py-32">
+          <div className="max-w-3xl mx-auto text-center space-y-6">
+            <h1 className="text-4xl md:text-6xl font-bold">
+              Find Your Dream <span className="gradient-primary bg-clip-text text-transparent">Internship</span>
+            </h1>
+            <p className="text-lg md:text-xl text-muted-foreground">
+              Connect your skills with opportunities. JobQuest helps students like you discover internships and
+              entry-level positions that match your goals.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  placeholder="Search jobs, companies, or skills..."
+                  className="pl-10 h-12"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+              <Button size="lg" variant="hero" className="h-12">
+                Search Jobs
+              </Button>
+            </div>
+            <div className="flex flex-wrap justify-center gap-3 pt-4">
+              <span className="text-sm text-muted-foreground">Popular:</span>
+              {["Software Engineering", "Design", "Marketing", "Data Science"].map((term) => (
+                <Button
+                  key={term}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSearchQuery(term)}
+                >
+                  {term}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Job Listings Section */}
+      <section className="container mx-auto px-4 py-12">
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Filters Sidebar */}
+          <aside className="lg:w-64 shrink-0">
+            <FilterSection onFilterChange={setFilters} />
+          </aside>
+
+          {/* Job Cards Grid */}
+          <div className="flex-1">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold mb-2">
+                {filteredJobs.length} {filteredJobs.length === 1 ? "Job" : "Jobs"} Found
+              </h2>
+              <p className="text-muted-foreground">
+                {searchQuery && `Showing results for "${searchQuery}"`}
+              </p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
+              {filteredJobs.map((job) => (
+                <JobCard key={job.id} job={job} />
+              ))}
+            </div>
+
+            {filteredJobs.length === 0 && (
+              <div className="text-center py-12">
+                <p className="text-xl text-muted-foreground mb-4">No jobs found matching your criteria</p>
+                <Button variant="outline" onClick={() => {
+                  setSearchQuery("");
+                  setFilters({ location: [], type: [], skills: [], remote: null });
+                }}>
+                  Clear Filters
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Interview Prep Section */}
+      <section className="bg-muted/50 py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Ace Your Interview</h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Get prepared with our comprehensive interview resources and land your dream job
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {interviewPrepResources.map((resource) => (
+              <InterviewPrepCard key={resource.title} {...resource} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t py-8">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+              <h3 className="text-xl font-bold gradient-primary bg-clip-text text-transparent">JobQuest</h3>
+              <p className="text-sm text-muted-foreground">Your gateway to career success</p>
+            </div>
+            <div className="flex gap-6 text-sm text-muted-foreground">
+              <a href="#" className="hover:text-foreground transition-smooth">
+                About
+              </a>
+              <a href="#" className="hover:text-foreground transition-smooth">
+                Contact
+              </a>
+              <a href="#" className="hover:text-foreground transition-smooth">
+                Privacy
+              </a>
+              <a href="#" className="hover:text-foreground transition-smooth">
+                Terms
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default Index;
